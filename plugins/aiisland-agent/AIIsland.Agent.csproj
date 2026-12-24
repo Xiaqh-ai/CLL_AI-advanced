@@ -1,0 +1,97 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+  <PropertyGroup>
+    <TargetFramework>net8.0</TargetFramework>
+    <LangVersion>latest</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <AssemblyName>AIIsland.Agent</AssemblyName>
+    <RootNamespace>AIIsland.Agent</RootNamespace>
+    <Version>1.23.0.0</Version>
+    <AssemblyVersion>1.23.0.0</AssemblyVersion>
+    <FileVersion>1.23.0.0</FileVersion>
+    <Product>AIIsland Agent</Product>
+    <Description>借助 AIIsland 的 AI 能力调用 ClassIsland 的课程、提醒、语音、导航等服务。</Description>
+    <AppendTargetFrameworkToOutputPath>false</AppendTargetFrameworkToOutputPath>
+    <GenerateDocumentationFile>false</GenerateDocumentationFile>
+    <SatelliteResourceLanguages>zh-Hans</SatelliteResourceLanguages>
+    <MSBuildWarningsAsMessages>MSB3277</MSBuildWarningsAsMessages>
+
+    <!--
+      ClassIsland 的安装目录。优先使用 -p:ClassIslandDir=<路径> 或环境变量
+      CLASSISLAND_DIR；都没有时回落到 ClassIsland 默认安装目录。
+      推荐用 build.ps1 构建，它会自动探测本机正在运行的 ClassIsland。
+    -->
+    <ClassIslandDir Condition="'$(ClassIslandDir)' == '' and '$(CLASSISLAND_DIR)' != ''">$(CLASSISLAND_DIR)</ClassIslandDir>
+    <ClassIslandDir Condition="'$(ClassIslandDir)' == ''">C:\Program Files\ClassIsland\app-2.1.0.1-0</ClassIslandDir>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <Reference Include="ClassIsland.Core">
+      <HintPath>$(ClassIslandDir)\ClassIsland.Core.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="ClassIsland.Shared">
+      <HintPath>$(ClassIslandDir)\ClassIsland.Shared.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="ClassIsland.Shared.IPC">
+      <HintPath>$(ClassIslandDir)\ClassIsland.Shared.IPC.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="ClassIsland">
+      <HintPath>$(ClassIslandDir)\ClassIsland.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Avalonia">
+      <HintPath>$(ClassIslandDir)\Avalonia.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Avalonia.Base">
+      <HintPath>$(ClassIslandDir)\Avalonia.Base.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Avalonia.Controls">
+      <HintPath>$(ClassIslandDir)\Avalonia.Controls.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="CommunityToolkit.Mvvm">
+      <HintPath>$(ClassIslandDir)\CommunityToolkit.Mvvm.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.DependencyInjection.Abstractions">
+      <HintPath>$(ClassIslandDir)\Microsoft.Extensions.DependencyInjection.Abstractions.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Hosting.Abstractions">
+      <HintPath>$(ClassIslandDir)\Microsoft.Extensions.Hosting.Abstractions.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+    <Reference Include="Microsoft.Extensions.Logging.Abstractions">
+      <HintPath>$(ClassIslandDir)\Microsoft.Extensions.Logging.Abstractions.dll</HintPath>
+      <Private>false</Private>
+    </Reference>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Update="manifest.yml" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="icon.png" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="icon.ico" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="icon.svg" CopyToOutputDirectory="PreserveNewest" />
+    <None Update="README.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('prompts\system-prompt.md')">
+    <EmbeddedResource Include="prompts\system-prompt.md">
+      <LogicalName>AIIsland.Agent.prompts.system-prompt.md</LogicalName>
+    </EmbeddedResource>
+  </ItemGroup>
+
+  <ItemGroup Condition="Exists('skills')">
+    <EmbeddedResource Include="skills\*.md">
+      <LogicalName>AIIsland.Agent.skills.%(Filename)%(Extension)</LogicalName>
+    </EmbeddedResource>
+    <None Update="skills\*.md" CopyToOutputDirectory="PreserveNewest" />
+  </ItemGroup>
+
+</Project>

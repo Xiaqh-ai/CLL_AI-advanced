@@ -1,0 +1,5 @@
+﻿{
+  "name": "开始后台人脸捕捉",
+  "when": "daily 07:30",
+  "source": "await face_monitor_start({ deviceName: \"F2 CAM\", faceOutputFolder: \"C:\\\\AIIsland-Shots\\\\FaceFrames\", fps: 1, faceConfidence: 0.5, maxFaces: 12 });"
+}

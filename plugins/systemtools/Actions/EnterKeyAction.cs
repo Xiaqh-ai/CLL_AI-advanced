@@ -1,0 +1,44 @@
+﻿using ClassIsland.Core.Abstractions.Automation;
+using ClassIsland.Core.Attributes;
+using Microsoft.Extensions.Logging;
+using System;
+using System.Runtime.InteropServices;
+using System.Threading.Tasks;
+using Windows.Win32;
+
+namespace SystemTools.Actions;
+
+[ActionInfo("SystemTools.EnterKey", "按下 Enter 键", "\uEA0B", false)]
+public class EnterKeyAction(ILogger<EnterKeyAction> logger) : ActionBase
+{
+    private readonly ILogger<EnterKeyAction> _logger = logger;
+
+    private const byte VK_RETURN = 0x0D; // Enter 键的虚拟键码
+
+    protected override async Task OnInvoke()
+    {
+        try
+        {
+            _logger.LogInformation("正在模拟按下 Enter 键");
+
+            // 按下 Enter 键（按下事件）
+            PInvoke.keybd_event(VK_RETURN, 0, 0, UIntPtr.Zero);
+
+            // 短暂延迟确保按键被注册
+            await Task.Delay(20);
+
+            // 释放 Enter 键（释放事件）
+            PInvoke.keybd_event(VK_RETURN, 0, Windows.Win32.UI.Input.KeyboardAndMouse.KEYBD_EVENT_FLAGS.KEYEVENTF_KEYUP,
+                UIntPtr.Zero);
+
+            _logger.LogInformation("Enter 键已成功发送");
+        }
+        catch (Exception ex)
+        {
+            _logger.LogError(ex, "发送 Enter 键失败");
+            throw; // 让框架记录错误
+        }
+
+        await base.OnInvoke();
+    }
+}

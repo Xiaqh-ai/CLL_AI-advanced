@@ -1,0 +1,12 @@
+id: AIIsland.Agent
+name: AIIsland Agent
+version: 1.23.0.0
+author: qbw
+description: 内置 OpenAI 兼容 API（支持上下文与图片输入）的 ClassIsland 智能助理：改课表、定时任务、定制提醒、改设置、长期记忆、CASL 自动化脚本语言与 SuperAutoIsland 集成。
+apiVersion: 2.0.0.0
+entranceAssembly: AIIsland.Agent.dll
+url: https://github.com/qbw101/AIIsland
+icon: icon.png
+readme: README.md
+supportedOSPlatforms:
+  - Windows

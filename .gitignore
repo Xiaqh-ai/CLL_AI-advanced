@@ -1,0 +1,36 @@
+# Build outputs / IDE caches
+bin/
+obj/
+.vs/
+.idea/
+*.user
+*.suo
+*.userosscache
+*.sln.docstates
+__pycache__/
+*.pyc
+
+# Runtime data, secrets and personal settings — never commit
+agent-settings.json
+*settings.local.json
+schedules.json
+*.token
+.github_token.txt
+github_token.txt
+.env
+.env.*
+data/
+Logs/
+PluginBackup/
+Temp/
+secrets/
+
+# Logs (the curated verification log under pico-safety-button/docs is tracked explicitly)
+*.log
+!pico-safety-button/docs/verification.log
+
+# OS / editor
+Thumbs.db
+Desktop.ini
+.DS_Store
+*.swp

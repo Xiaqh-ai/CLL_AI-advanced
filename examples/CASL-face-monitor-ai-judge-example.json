@@ -1,0 +1,5 @@
+﻿{
+  "name": "批量判断整帧并清空输出文件夹",
+  "when": "daily 07:35",
+  "source": "const anyFace = await ai_judge_all(\"逐张判断这些整帧图片里是否有人脸？只回答 yes 或 no。\", \"C:\\\\AIIsland-Shots\\\\FaceFrames\");\nlog(\"ai_judge_all: \" + anyFace);"
+}

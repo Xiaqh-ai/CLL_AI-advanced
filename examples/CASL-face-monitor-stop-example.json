@@ -1,0 +1,5 @@
+﻿{
+  "name": "停止后台人脸捕捉",
+  "when": "daily 17:20",
+  "source": "await face_monitor_stop();"
+}

@@ -1,131 +1,240 @@
-# AIIsland Agent 1.23.0.0 · 迁移开发与发布包
+# CLL AI Advanced · ClassIsland 智能进阶套件
 
-发布日期：2026-12-21 · 目标平台：Windows · ClassIsland 2.1.0.1（基线）
+> **AI 判断 · 课堂人脸监控 · CASL 自动化 · Pico 2 W 教学安全按钮**  
+> 一套面向班级多媒体电脑（ClassIsland + Windows）的实战型「AI + 自动化」组合：让 ClassIsland 不止能打铃、放音乐、切布局，还能看、能判断、能联动，以及用一块**不联网的实体按钮**在需要时结束或启动它。
 
-这个压缩包是 AIIsland Agent 的**完整源码开发发布包**：既带有可直接安装的 1.23.0.0 插件快照，也带有全部 C# 源码、提示词、技能、文档、构建脚本和无窗口烟测。解压后复制到另一台 Windows 电脑即可继续开发、构建与验证。
+[![License: GPL v3](https://img.shields.io/badge/License-GPLv3-blue.svg)](LICENSE)
+[![.NET 8](https://img.shields.io/badge/.NET-8.0-512BD4)](https://dotnet.microsoft.com/)
+[![ClassIsland 2.1.0.1](https://img.shields.io/badge/ClassIsland-2.1.0.1-4B8BBE)](https://github.com/ClassIsland/ClassIsland)
+[![MicroPython 1.28.0](https://img.shields.io/badge/MicroPython-1.28.0-2B2728)](https://micropython.org/)
+[![Raspberry Pi Pico 2 W](https://img.shields.io/badge/Pico-2%20W-C51A4A)](https://www.raspberrypi.com/products/raspberry-pi-pico-2/)
 
-> 本包不包含任何真实 API Key、聊天记录、长期记忆、定时任务、插件运行配置、日志或开发机备份。新电脑上的 API Key 需要自行在 ClassIsland 设置页重新填写。
+> 本项目是**基于上游开源项目的学校实际部署修改版**，不是 ClassIsland / AIIsland / SystemTools 官方仓库。上游致谢与许可详见 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)、[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
 ---
 
-## 包内有什么
+## ✨ 这套东西能做什么
 
-| 路径 | 内容 |
+### 1. 🤖 AIIsland Agent 1.23.0.0 — 会写课表、会定时、会判断的 ClassIsland 助理
+
+`plugins/aiisland-agent/` 是 AIIsland Agent 的增强分支：
+
+- **OpenAI 兼容 API / 视觉模型**：在 ClassIsland 中直接和 AI 对话，让 AI 调用 ClassIsland 的工具（改课表、创建定时任务、设置提醒、切换布局等）。
+- **AI 是 / 否判断**：`ai_judge("图中是否有人？", "图片路径", "可选主题")` 严格输出 yes/no；带主题时发布 `aiisland.trigger.aiDecision` 触发器事件，可由工作流订阅。
+- **`ai_judge_all("问题", "文件夹")`（本项目新增）**：遍历目标文件夹**所有**图片，一张一次请求、一张一次判断，成功后立即删除该图；识别结束文件夹清空。适合「人脸监控输出一批整帧 → AI 逐张判断 → 清空」的循环。
+- **CASL 自动化脚本**：内置 `ai_judge`、`ai_judge_all`、`face_monitor_start`、`face_monitor_stop` 等，让脚本直接控制 SystemTools 摄像头监控。
+- **后台多脸监控联动**：`face_monitor_start({ deviceName, faceOutputFolder, fps, ... })` / `face_monitor_stop()` 调用 SystemTools 的本地监控，不占用 CASL 任务。
+
+### 2. 👁 SystemTools 2.5.1.0 — 本地人脸捕捉 + 整帧输出
+
+`plugins/systemtools/` 是 SystemTools 的定制分支，新增了**低帧率本地人脸捕捉**：
+
+- **只做本地捕捉，不调用线上 AI**：YOLO 人脸检测 +（可用时）Dlib 特征去重；检测到**新脸**时把**整帧**直接保存到 `faceOutputFolder\face-yyyyMMdd-HHmmss-fff.png`。
+- 同一张脸在一次监控会话只输出一次；多人同框只写一张整帧；无脸不输出。没有事件子目录 / session / events 文件，便于用 `ai_judge_all` 直接扫描。
+- 人脸**表情识别/单次识别**保留了原有的 `FaceExpressionCapture` 行动与本地模型（详见 `plugins/systemtools/README.md`、`Assets/FacialExpression/NOTICE.md`）。
+- 注意：模型资产来自 **AGPL-3.0** 上游，再分发/网络使用请遵守相应条款。
+
+### 3. 🎮 Pico 2 W 教学安全模式按钮（本次新增）
+
+`pico-safety-button/` 是一个**不依赖路由器/互联网**的实体按钮：
+
+| 连按次数 | 效果 |
 |---|---|
-| [`AIIsland.Agent/`](AIIsland.Agent/) | 完整插件源码、项目文件、图标、提示词、技能、文档和 `build.ps1` |
-| [`AIIsland.Agent/README.md`](AIIsland.Agent/README.md) | **完整功能说明**：全部功能、工具清单、安装、API 设置、CASL、AI 判断触发器、SystemTools、已知限制与故障排查 |
-| [`AIIsland.Agent/docs/protocol.md`](AIIsland.Agent/docs/protocol.md) | 与模型交互的回复协议、73 个工具的参数约定、实时上下文与错误/重试语义 |
-| [`AIIsland.Agent/docs/casl.md`](AIIsland.Agent/docs/casl.md) | CASL 语言实现、宿主、触发器、1.23.0.0 AI 判断与 SystemTools 联调细节 |
-| [`AIIsland.Agent/docs/superautoisland.md`](AIIsland.Agent/docs/superautoisland.md) | 可选 SuperAutoIsland 集成 |
-| [`AIIsland.Agent/docs/api-notes.md`](AIIsland.Agent/docs/api-notes.md) | ClassIsland 2.1 API 调研与开发参考 |
-| [`dev/`](dev/) | 64 项无窗口烟测；见 [`dev/README.md`](dev/README.md) |
-| [`dist/AIIsland.Agent.zip`](dist/AIIsland.Agent.zip) | **预编译的 1.23.0.0 安装快照**：zip 根目录就是插件文件，不含 PDB/调试路径 |
-| [`DEVELOPMENT.md`](DEVELOPMENT.md) | 迁移到新电脑后的环境准备、构建、测试、代码地图、调试与发布流程 |
-| [`RELEASE-NOTES.md`](RELEASE-NOTES.md) | 本次发布说明、功能亮点、兼容性与验证记录 |
-| `SHA256SUMS.txt` | 初始发布内容的 SHA-256 校验值（解压后可在根目录校验） |
-| `.gitignore` | 排除 `bin/`、`obj/`、运行数据、密钥、日志、打包产物 |
+| **单击** | 强制结束电脑上**所有 ClassIsland 进程**（安全模式/紧急关闭） |
+| **双击** | 只结束**前台 Edge 窗口**进程；无窗口的后台 Edge、WebView2、Edge 更新器不受影响 |
+| **三击** | 启动 ClassIsland（若未运行） |
+
+- 两块 Raspberry Pi Pico 2 W：一块插电脑当**接收端**（自建 WiFi AP + TCP + USB 串口桥），另一块独立供电当**按钮端**（开机自动连接收端，读取 BOOTSEL 按键 / 可选 GP15 外接按钮）。
+- 双方每 2 秒 PING/PONG 心跳；接收端 6 秒无信号自动关闭旧连接、刷新 AP 与监听 socket，回到配对等待；按钮端断电重启后自动重连。接收端收到命令后**不关机、不重启**，恢复常亮继续等待下一次信号。
+- 完整说明、接线、电脑端安装、恢复脚本见 [pico-safety-button/README.md](pico-safety-button/README.md)。
 
 ---
 
-## 功能总览
+## 🧩 仓库结构
 
-完整操作说明见 [`AIIsland.Agent/README.md`](AIIsland.Agent/README.md)，这里只做索引：
-
-### AI 对话与模型
-
-- 直接调用 OpenAI 兼容的 `/chat/completions`，设置页可填接口地址、API Key、主模型与视觉模型、温度、深度思考、语气、轮次/动作上限、超时等。
-- 标准 `messages` 多轮上下文；聊天记录、长期记忆、可迁移记忆 JSON；携带上下文开关与 0–60 条长度范围。
-- 支持最多 4 张图片、单张 10MB，原图字节发送、`image_url.detail="high"`；已知 DeepSeek 文字模型带图时自动改用视觉模型（`VisionModelSupport`）。
-- 前缀缓存与 DeepSeek 官方 API 费用估算：显示缓存命中率与每次约合人民币费用；价格快照 2026-12-18，内置 2026/2027 节假日。
-- 模型按要求输出 JSON 协议，插件解析 `actions`（工具调用）、`reply`、`ask`，支持协议纠正、空回复和 `finish_reason=length` 重试与 `max_tokens` 扩展。
-
-### ClassIsland 集成与 73 个工具
-
-- 读取当前时间、课程状态、课表、科目、ClassIsland 设置等。
-- 课表与档案管理：切换/创建/更新档案、时间表、课表、科目、课表群、预定课表、临时课表；改单节、对调课程、恢复原课表；按图片一次创建整套周课表与时间表（默认技能 `classisland-timetable-from-image.md`）。
-- 提醒与语音：发送通知、朗读、定制课间/放学提醒；导航到 `classisland://` 页面。
-- 组件配置/主界面布局切换；应用的公开设置项查询与修改。
-- 长期记忆与可迁移 JSON；Agent 定时任务（`add_schedule` 等）。
-- 完整的 73 个工具表、参数契约与安全确认规则见功能 README 和协议文档。
-
-### 自动化
-
-- **CASL（ClassIsland Automation Script Language）**：自研解释器，不依赖 Jint；支持变量、条件、循环、列表/映射、`action(id, settings)`、`rule(id, settings)`、`notify`、`speak`、`switch_layout`、`subject_id`、`get_setting`、`sleep`、`now`、`today`、`len`、`contains`、`log`、`assert` 等。
-- CASL 任务支持 `when`（once/daily/weekdays/weekly，由插件调度器执行）、`cron`（5 段，ClassIsland 原生）和任意已注册事件 `trigger_id`；总开关、单任务开关、任务对话框、删除/核对均有工具。
-- **1.23.0.0 新增 `ai_judge(问题, 图片?, 主题?)`**：调用已配置模型做一次严格 yes/no 判断，返回 `true`/`false`，直接用于 `if` 分支；支持文件、最多 4 张的列表或目录自动取最新图片；失败/模糊回答抛错并中止，不当成 `false`；不携带对话历史。
-- **1.23.0.0 新增真正的 ClassIsland 触发器 `aiisland.trigger.aiDecision`**（“AIIsland · AI 判断结果”）：设置 `Topic`、`ExpectYes`，按非空主题接收 `ai_judge` 判断事件并触发工作流；同时提供可在自动化编辑器里直接选用的行动 `aiisland.automation.aiJudge`（`Question`、`ImagePaths`、`Topic`）。
-- **SystemTools 联动**：通过通用 `action(id, settings)` 调用已安装的 SystemTools 2.5.1.0 行动，例如 `SystemTools.SetVolume`、`SystemTools.AdjustScreenBrightness`、`SystemTools.ScreenShot`、`SystemTools.LockScreen`、`SystemTools.ToggleWorkflow`；以 `list_classisland_actions` / `describe_classisland_action` 的实时结果为准，不修改 SystemTools 源码或 DLL。事件触发器需要 ClassIsland 自动化总开关；CASL 直接 `if` 分支不受它影响。
-- 可选 **SuperAutoIsland** 集成：列项目、Blockly/JS 积木查询、创建项目与定时/事件任务；未安装时不影响其余功能。
-
-### 界面与发布
-
-- 「AI 对话」与「AI 组件设置」两个页面；独立精简聊天窗口（`classisland://plugins/aiagent/compact`，桌面快捷方式）；Skills/定时任务/CASL 任务对话框。
-- 1.22.0.0 起采用新图标：ClassIsland 风格等距叠层卡片 + DeepSeek 蓝渐变白鲸徽标；提供 256px PNG、多尺寸 ICO 与可编辑 SVG。
-- 当前版本 **1.23.0.0**；清单和程序集版本一致。
-
----
-
-## 快速开始
-
-### 环境要求
-
-| 依赖 | 版本 / 说明 |
-|---|---|
-| Windows | 10/11 x64（插件为 `net8.0`，ClassIsland 基线 2.1.0.1） |
-| .NET 8 SDK | **编译和运行烟测必需**，`dotnet --list-sdks` 应显示 `8.0.x`；本包不附 SDK/运行库 |
-| ClassIsland | 2.1.0.1 已安装并可提供 `ClassIsland.Core.dll` 等程序集；本包不分发 ClassIsland |
-| SystemTools（可选） | 用于 CASL 的实际系统控制联动；已按 2.5.1.0 联调，未安装时 AIIsland 其余功能照常 |
-| SuperAutoIsland（可选） | 仅 SAI 集成相关功能；未安装时对应工具返回清晰错误 |
-| 大模型 API Key | 不随包携带；在新电脑的 ClassIsland 设置页手工填写 |
-
-### 在新电脑上安装预编译版本
-
-1. 完全退出 ClassIsland，备份目标机原有的 `<ClassIsland 数据目录>\Plugins\AIIsland.Agent\`（如有）。
-2. 把 [`dist/AIIsland.Agent.zip`](dist/AIIsland.Agent.zip) 解压到 `<ClassIsland 数据目录>\Plugins\AIIsland.Agent\`，确保该目录直接包含 `AIIsland.Agent.dll`、`AIIsland.Agent.deps.json`、`manifest.yml`。
-3. 启动 ClassIsland，在日志确认加载 `AIIsland Agent(AIIsland.Agent,1.23.0.0)`；如旧目录遗留 `.disabled` 按 README 的故障排查处理。
-4. 打开「设置 → AI 组件设置」填 API 地址/模型/API Key；打开「设置 → AI 对话」开始使用。
-5. 如果要用 1.23.0.0 的事件触发器（`aiisland.trigger.aiDecision`），打开 ClassIsland 的**自动化总开关**；如果要用 SystemTools 系统行动，另外安装/启用 SystemTools 并确认所选功能启用（以列表查询结果为准）。
-
-> 插件版本目录和运行配置目录是分开的：升级只替换 `Plugins\AIIsland.Agent\`，不要覆盖或带走 `Config\Plugins\AIIsland.Agent\` 里的个人配置。预编译发布包**不含**任何个人配置。
-
-### 在新电脑上继续开发
-
-```powershell
-# 在解压出的包根目录执行（示例：ClassIsland 便携版目录）
-cd .\AIIsland.Agent
-.\build.ps1 -ClassIslandDir "D:\ClassIsland\app-2.1.0.1-0"
-
-# 回到包根目录，运行无窗口烟测（会构建并刷新 dist）
-cd ..
-powershell -ExecutionPolicy Bypass -File .\dev\run-smoke.ps1 -ClassIslandDir "D:\ClassIsland\app-2.1.0.1-0"
+```
+CLL_AI-advanced/
+├─ README.md                     ← 你正在读的总览
+├─ LICENSE                       ← GPL-3.0（除标注的第三方/AGPL 资产）
+├─ ACKNOWLEDGEMENTS.md           ← 致谢与上游作者
+├─ THIRD_PARTY_NOTICES.md        ← 第三方许可清单
+├─ CHANGELOG.md                  ← 版本与改动记录（本次「进阶套件」）
+├─ SECURITY.md / CONTRIBUTING.md ← 安全披露 / 参与开发
+├─ docs/
+│  ├─ BUILD.md                   ← 从源码构建、测试、发布
+│  ├─ ARCHITECTURE.md            ← 数据流 / 模块关系 / 时序
+│  ├─ PRIVACY-AND-SECURITY.md    ← API Key、照片、课堂隐私、按钮权限
+│  ├─ INSTALL-face-monitor.md    ← 插件安装步骤（face monitor 发布包）
+│  └─ VERIFICATION-face-monitor.md
+├─ plugins/
+│  ├─ aiisland-agent/            ← AIIsland Agent 1.23.0.0 源码
+│  └─ systemtools/               ← SystemTools 2.5.1.0 源码（含模型资产与 AGPL 声明）
+├─ pico-safety-button/
+│  ├─ firmware/                  ← receiver_main.py / remote_main.py / MicroPython UF2
+│  ├─ pc/                        ← safety_listener.ps1 / safety_control.ps1 / 安装与恢复脚本
+│  └─ docs/                      ← VERIFICATION.md / verification.log
+├─ examples/                     ← CASL 示例 JSON（face monitor / ai_judge_all）
+└─ releases/
+   ├─ CLL-AI-Advanced-plugins-2.5.1.0-1.23.0.0.zip  ← 可直接安装的插件完整包
+   └─ PicoSafetyButton.zip                           ← 按钮项目打包（固件+脚本+文档）
 ```
 
-更详细的 SDK 配置、构建参数、项目结构、调试和发布步骤见 [`DEVELOPMENT.md`](DEVELOPMENT.md)。
+**哪些依赖没有放进仓库？**
+
+- **ClassIsland 2.1.0.1** 本体（GPL-3.0，上游发布）：请从 [ClassIsland Releases](https://github.com/ClassIsland/ClassIsland/releases) 下载安装；本仓库只包含两个插件与文档。
+- **.NET 8 SDK**、NuGet 包、Python / `mpremote` / `picotool` 等开发工具不在仓库内，获取方式见 [docs/BUILD.md](docs/BUILD.md)。
+- 可选生态插件 **SuperAutoIsland** 等未修改、未打包；AIIsland 的 README 提到它是可选联动对象。
+- 模型文件（`plugins/systemtools/Assets/FacialExpression/*.onnx`，约 16 MB）**已随源码**放在 `plugins/systemtools`；完整安装包 `releases/*plugins*.zip` 也包含运行所需运行时 `cache/`。
 
 ---
 
-## 隐私、安全与迁移注意
+## 🚀 快速开始
 
-- 压缩包不含 `agent-settings.json`、`conversation.json`、`memory.json`、`schedules.json`、日志、旧备份或开发机私有工具目录，也不含任何真实 API Key。烟测只访问本机 `127.0.0.1` 的 mock 服务器，使用 `test-key`/假数据。
-- 预编译的 [`dist/AIIsland.Agent.zip`](dist/AIIsland.Agent.zip) 采用干净的 Release 构建（无 PDB、无调试符号、DLL 不含开发机的绝对源码路径）。源码重新构建后会按常规生成 PDB，这是开发目录的正常产物，不属于发布基线校验范围。
-- 发布副本的文档已去除带用户名的开发机绝对路径；示例中的 `C:\Program Files\...`、`<ClassIsland 程序目录>` 等是占位/常见默认路径。清单 `manifest.yml` 保留原上游项目的 `author` 与 `url` 元数据。
-- 新电脑第一次使用时需要重新填写 API Key；若要处理个人课表/聊天/记忆，请从旧电脑的 `Config\Plugins\AIIsland.Agent\` **自行按需迁移**，不要把其中含密钥的配置文件提交到公开仓库或公共压缩包。
-- 插件会把你提供的对话内容/原图发送到你配置的 API 服务；`ai_judge` 每次调用是一次真实模型请求并可能计费。图片/触发事件与费用会计的细节见功能 README。
-- 本包未附带或更改开源许可证；如需公开发布或再分发，请先核对上游署名与许可证要求。
+> 目标环境：Windows 10/11 x64；ClassIsland **2.1.0.1**；.NET 8（仅开发/构建需要）；管理员权限（安装插件、注册安全按钮计划任务需要）。
 
----
+### A. 安装插件（推荐直接用发布包）
 
-## 校验
+1. 退出 ClassIsland。
+2. **备份** `ClassIsland 数据目录\Plugins\SystemTools` 与 `...\AIIsland.Agent`（若已存在）。
+3. 解压 [`releases/CLL-AI-Advanced-plugins-2.5.1.0-1.23.0.0.zip`](releases/CLL-AI-Advanced-plugins-2.5.1.0-1.23.0.0.zip)：
+   - 把包里的 `systemtools/` 复制为 `数据目录\Plugins\SystemTools`；
+   - 把包里的 `aiisland/AIIsland.Agent/` 复制为 `数据目录\Plugins\AIIsland.Agent`；
+   - `cache/` 是 SystemTools 的 ONNX Runtime 本地推理缓存，复制到 `数据目录\Cache\SystemTools`（或参照包内 `INSTALL.md` 的说明）。
+4. 启动 ClassIsland。在「AIIsland Agent 设置」里**填入你自己的 API Key**（不建议使用共享 Key；本仓库不含 Key、不代替你付 API 费用）。
+5. 打开 ClassIsland 自动化总开关（如果要用事件触发器）。CASL/AI 判断示例见 [examples/](examples/)，详细字段见 [AIIsland README](plugins/aiisland-agent/README.md) 与 [SystemTools README](plugins/systemtools/README.md)。
 
-发布包的 SHA-256 位于压缩包旁的 `.sha256` 文件；解压后可在根目录执行：
+> 更细的安装/验证步骤见 [`docs/INSTALL-face-monitor.md`](docs/INSTALL-face-monitor.md) 与 [`docs/VERIFICATION-face-monitor.md`](docs/VERIFICATION-face-monitor.md)。
 
-```powershell
-# 校验全部初始文件（PowerShell 7 示例）
-Get-Content .\SHA256SUMS.txt | ForEach-Object {
-    $hash, $rel = $_ -split '  ', 2
-    if ((Get-FileHash -LiteralPath $rel -Algorithm SHA256).Hash.ToLowerInvariant() -ne $hash) { Write-Error "Mismatch: $rel" }
+### B. 部署 Pico 2 W 按钮
+
+见 [pico-safety-button/README.md](pico-safety-button/README.md)。最短路径：
+
+1. 两块 Pico 2 W 刷 `pico-safety-button/firmware/RPI_PICO2_W-v1.28.0.uf2`；
+2. 用 `mpremote` 写入接收端/按钮端 `main.py`；
+3. 电脑上以管理员身份运行 `pc/install_listener_task.ps1`；
+4. 按钮端接独立 USB 电源，短按 BOOTSEL 单击/双击/三击即可控制。
+
+### C. 典型联动：人脸监控 → 批量 AI 判断 → 清空
+
+```javascript
+// CASL（由 ClassIsland / AIIsland 定时触发）
+await face_monitor_start({
+  deviceName: "F2 CAM",
+  faceOutputFolder: "C:\\CLL-Shots\\FaceFrames",
+  fps: 1,
+  faceConfidence: 0.5,
+  maxFaces: 12
+});
+
+await sleep(10);              // 等监控捕捉；正式使用可用两个定时任务分别 start/stop
+await face_monitor_stop();
+
+// 遍历整个文件夹的所有图片，每张一次 AI；成功后立即删除；全部结束即清空
+const anyAlert = await ai_judge_all(
+  "逐张判断整帧中是否有学生正在走神或睡觉？只回答 yes 或 no。",
+  "C:\\CLL-Shots\\FaceFrames"
+);
+
+if (anyAlert) {
+  notify("人脸判断", "这一批整帧中检测到需要关注的情况");
 }
-"校验完成"
 ```
 
-`SHA256SUMS.txt` 覆盖初始分发内容；运行 `build.ps1`/烟测后新生成的 `bin/`、`obj/`、`dist/AIIsland.Agent/` 和更新后的 `dist/AIIsland.Agent.zip` 不在基线内。验证记录见 [`RELEASE-NOTES.md`](RELEASE-NOTES.md)。
+- `ai_judge` 保持旧行为：目录模式只取**最新一张**、不清理；
+- `ai_judge_all` 是新增的**全量遍历 + 清理**版本；失败时保留失败/未处理图片，已处理的已删除；
+- `face_monitor_start` 只做本地捕捉，**不调用线上 AI**；`ai_judge_all` 才产生模型费用。图片会发送给你配置的 AI 服务，请先在 [PRIVACY-AND-SECURITY.md](docs/PRIVACY-AND-SECURITY.md) 确认合规。
+
+---
+
+## 🛠 从源码构建
+
+完整步骤、依赖包与验证命令见 [docs/BUILD.md](docs/BUILD.md)。概览：
+
+```powershell
+# SystemTools（需要 .NET 8 SDK；NuGet 会还原依赖）
+dotnet build .\plugins\systemtools\SystemTools.csproj -c Release
+
+# AIIsland.Agent（先安装 ClassIsland 2.1.0.1；修改 ClassIslandDir 为你的安装路径）
+.\plugins\aiisland-agent\build.ps1 -Configuration Release `
+  -ClassIslandDir "C:\Program Files\ClassIsland\app-2.1.0.1-0" `
+  -DistDir ".\dist\aiisland"
+```
+
+- **构建环境**：Windows x64、.NET 8 SDK、ClassIsland 2.1.0.1（AIIsland 编译引用其 DLL）；SystemTools 的模型文件已随仓库提供。
+- 修改后的系统工具 DLL 与 AIIsland Agent 版本仍沿用 `1.23.0.0` / `2.5.1.0` 以匹配原插件清单；请以本仓库的 `CHANGELOG.md` 与 git 记录区分构建。
+
+---
+
+## ✅ 验证状态（截至 2026-12-24）
+
+| 验证项 | 结果 |
+|---|---|
+| AIIsland `ai_judge_all`：3 张图片逐张 AI → 文件夹清空 | 通过（真实 API，3 次 `AI 判断 ... yes`；测试任务成功；空目录/失败保留均有单测） |
+| 人脸监控：本地捕捉、无人脸不输出、多脸一帧一张整帧、去重 | 通过（见 `docs/VERIFICATION-face-monitor.md`） |
+| 安全按钮：单击杀 ClassIsland / 双击只关前台 Edge / 三击启动 / 连续接收 / 心跳超时重配对 / 断电自动重连 | 通过（见 `pico-safety-button/docs/VERIFICATION.md` 与 `verification.log`） |
+| 计划任务最高权限启动、日志与失败重试 | 通过 |
+| 隐私：仓库不含 API Key、个人配置、学生图像、运行日志 | 已检查（见 [PRIVACY-AND-SECURITY.md](docs/PRIVACY-AND-SECURITY.md)） |
+
+> 未做/需注意：本仓库的修改不改变上游插件的全部既有功能；AIIsland 的工具列表、SystemTools 原有行动均沿用上游文档。不同 ClassIsland 版本/机器上的 UI 与摄像头设备名可能不同，请按本机调整。测试环境与具体命令见各验证文档。
+
+---
+
+## 🧭 设计与目录导读
+
+- [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)：从「一句话/一张图」到 ClassIsland 动作、以及安全按钮的串口→进程路径。
+- [docs/BUILD.md](docs/BUILD.md)：SDK/NuGet/构建/本地验证/发布包生成。
+- [pico-safety-button/README.md](pico-safety-button/README.md)：Pico 固件、按键规则、WiFi/串口协议、计划任务与恢复。
+- [plugins/aiisland-agent/README.md](plugins/aiisland-agent/README.md)：AIIsland 的 AI 判断、CASL、工具与设置。
+- [plugins/systemtools/README.md](plugins/systemtools/README.md)：SystemTools 的功能、人脸监控字段与模型说明。
+
+---
+
+## 🔐 隐私与安全（请先读）
+
+- **不包含 API Key**。`agent-settings.json`、ClassIsland 个人配置、课表、聊天/记忆、定时任务、学生照片、运行日志均未进入仓库；`pico-safety-button/docs/verification.log` 是清理了用户路径的测试日志。
+- **AI 判断会把图片发给你配置的模型服务**（例如 DeepSeek 视觉模型）；不要把真实学生面部/课堂画面用于未经许可的测试或公开传播。仓库里的测试使用公开合成人脸图。
+- **`face_monitor_start` 不调用线上 AI**，但会持续使用摄像头并本地推理；请仅在合法、必要、已告知的课堂场景使用，并设置合理 `fps`/`maxFaces`。
+- **Pico 按钮监听器以最高权限运行**，可结束 ClassIsland、关闭前台 Edge、启动 ClassIsland。请只在可信电脑上安装；默认 WiFi 密码是公开示例，使用前请修改。
+- **模型资产为 AGPL-3.0**：见 `plugins/systemtools/Assets/FacialExpression/NOTICE.md`、`LICENSE-AGPL-3.0.txt`。再分发包含模型的安装包时请遵守 AGPL-3.0 的源码提供与网络使用条款。
+- **`ai_judge_all` 会删除已成功判断的图片**：请只把它指向专用输出文件夹；不要指向包含原始素材/重要图片的目录。
+
+详见 [docs/PRIVACY-AND-SECURITY.md](docs/PRIVACY-AND-SECURITY.md) 与 [SECURITY.md](SECURITY.md)。
+
+---
+
+## 🙏 致谢
+
+本项目站在许多优秀开源项目的肩膀上，完整清单与许可证见 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)。特别感谢：
+
+- **ClassIsland**（HelloWRC 与贡献者）— 让班级多媒体大屏可编程、可定制的核心平台。
+- **AIIsland**（qbw）— 为 ClassIsland 带来 AI 助理与智能自动化；本仓库的 `plugins/aiisland-agent` 是在其 1.23.0.0 基础上修改的版本。
+- **SystemTools**（Programmer-MrWang）— 丰富的 ClassIsland 行动/组件/系统工具；本仓库的 `plugins/systemtools` 是在其 2.5.1.0 基础上修改的版本。
+- **Facial-Expression-Recognition**（AND-Q）与 **Ultralytics YOLO** — 人脸检测/表情识别模型与方案（AGPL-3.0）。
+- **Raspberry Pi / MicroPython / picotool / pico-sdk** — Pico 2 W 硬件、MicroPython v1.28.0、刷写与恢复工具。
+- **Dlib / DlibDotNet / OpenCvSharp / ONNX Runtime / .NET / PowerShell / pyserial / mpremote** 等所有依赖的作者与维护者。
+
+---
+
+## 📄 License
+
+除另有说明的第三方文件外，本仓库的原创修改与整合文档采用 **GNU General Public License v3.0（GPL-3.0）**，见 [LICENSE](LICENSE)。  
+其中：
+
+- `plugins/systemtools` 继承上游 **GPL-3.0**；
+- `plugins/aiisland-agent` 继承上游 **GPL-3.0**；
+- `plugins/systemtools/Assets/FacialExpression` 下的模型与识别方案来自 **AGPL-3.0** 上游，适用其单独的 AGPL-3.0 条款；再分发请同时遵守 GPL-3.0 与 AGPL-3.0；
+- MicroPython UF2 为 **MIT**；其余第三方组件见 [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
+
+如果你只需要其中某个插件，请同时保留其上游 LICENSE 与 NOTICE，不要移除版权声明。
+
+---
+
+## 🤝 参与/反馈
+
+- 发现 bug / 有改进：请阅读 [CONTRIBUTING.md](CONTRIBUTING.md) 后提交 Issue / Pull Request。
+- 安全问题（特别是 API Key、模型资产许可、按钮权限、隐私）：请按 [SECURITY.md](SECURITY.md) 私下报告，不要公开贴出密钥或学生照片。
+- 本项目主要面向作者自己学校的实际部署；欢迎 fork 成适合你学校版本，但请保留上游署名与许可证。
+
+---
+
+*Last updated: 2026-12-24 · 维护者：Xiaqh-ai · 仅作为个人/学校项目分享，与 ClassIsland、AIIsland、SystemTools 上游无隶属关系。*

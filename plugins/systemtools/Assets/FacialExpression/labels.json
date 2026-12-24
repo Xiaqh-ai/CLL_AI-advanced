@@ -1,0 +1,11 @@
+{
+  "model": "fer2013_plus_best.onnx",
+  "labels": [
+    { "en": "anger", "zh": "愤怒" },
+    { "en": "disgust", "zh": "厌恶" },
+    { "en": "happiness", "zh": "高兴" },
+    { "en": "neutral", "zh": "中性" },
+    { "en": "sad", "zh": "悲伤" },
+    { "en": "surprise", "zh": "惊讶" }
+  ]
+}

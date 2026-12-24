@@ -1,0 +1,41 @@
+name: Validate scripts
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  script-syntax:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Python syntax (Pico firmware)
+        shell: pwsh
+        run: |
+          python -m py_compile pico-safety-button/firmware/receiver_main.py pico-safety-button/firmware/remote_main.py
+      - name: PowerShell syntax (PC scripts)
+        shell: pwsh
+        run: |
+          $failed = $false
+          Get-ChildItem -Path pico-safety-button/pc -Filter *.ps1 | ForEach-Object {
+            $tokens = $null; $errors = $null
+            [void][System.Management.Automation.Language.Parser]::ParseFile($_.FullName, [ref]$tokens, [ref]$errors)
+            if ($errors.Count -gt 0) {
+              $failed = $true
+              Write-Host "Syntax errors in $($_.Name):"
+              $errors | ForEach-Object { Write-Host $_.Message }
+            } else {
+              Write-Host "OK: $($_.Name)"
+            }
+          }
+          if ($failed) { exit 1 }
+      - name: JSON syntax (examples)
+        shell: pwsh
+        run: |
+          Get-ChildItem -Path examples -Filter *.json | ForEach-Object {
+            $null = Get-Content -LiteralPath $_.FullName -Raw -Encoding UTF8 | ConvertFrom-Json
+            Write-Host "OK: $($_.Name)"
+          }

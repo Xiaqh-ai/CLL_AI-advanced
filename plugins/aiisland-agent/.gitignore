@@ -1,0 +1,16 @@
+bin/
+obj/
+*.user
+.vs/
+
+# 构建与本地产物
+dist/
+*.zip
+*.log
+*.bak
+
+# 运行期数据与密钥：只保存在本机，绝不能提交
+agent-settings.json
+conversation.json
+memory.json
+schedules.json

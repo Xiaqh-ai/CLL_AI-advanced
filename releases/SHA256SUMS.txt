@@ -1,0 +1,2 @@
+﻿e47f708d3a0fa446b53a51ec020ad0157f74644b21febb1780477e75001bd7ec *CLL-AI-Advanced-plugins-2.5.1.0-1.23.0.0.zip
+11e608f9fd2ef87aa35bb69004b656743a1d874b821d553d54ecd49156c352a8 *PicoSafetyButton.zip
