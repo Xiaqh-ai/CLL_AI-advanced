@@ -1,2 +1,3 @@
-﻿e47f708d3a0fa446b53a51ec020ad0157f74644b21febb1780477e75001bd7ec *CLL-AI-Advanced-plugins-2.5.1.0-1.23.0.0.zip
+﻿646a2118aa3a9f2e9fc6a3d1ab7b7e9b9d93a05aa5c9d4eb4d359af88518b845 *AIIsland.Agent.cipx
+2d6bdea95c23aba9ac42869f22f27e37c021ef7dfcb40905247588cd7be5e77b *CLL-AI-Advanced-plugins-2.5.1.0-1.23.0.0.zip
 11e608f9fd2ef87aa35bb69004b656743a1d874b821d553d54ecd49156c352a8 *PicoSafetyButton.zip

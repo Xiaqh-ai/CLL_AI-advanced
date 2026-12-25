@@ -2,6 +2,13 @@
 
 本仓库将作者在 2026-12-21 ～ 2026-12-24 期间对 ClassIsland AI 套件的修改整合为一个可复现的仓库。日期为 Asia/Shanghai。
 
+## 2026-12-25 — Release 补入 ClassIsland `.cipx` 插件包
+
+- 将桌面上的 `AIIsland.Agent.cipx`（ClassIsland 打包的 AIIsland Agent 1.23.0.0 插件，566,799 B，SHA-256 `646a2118aa3a9f2e9fc6a3d1ab7b7e9b9d93a05aa5c9d4eb4d359af88518b845`）加入 `releases/AIIsland.Agent.cipx`；
+- 重新打包 `releases/CLL-AI-Advanced-plugins-2.5.1.0-1.23.0.0.zip`：在根目录补入 `AIIsland.Agent.cipx`（与旧的 `archive/legacy-2026-12-18/AIIsland.Agent.cipx` 字节相同，该包已包含 `ai_judge_all` / `face_monitor_start`）；
+- GitHub Release `v1.0.0` 的插件完整包已替换为包含 `.cipx` 的新版，并单独提供 `AIIsland.Agent.cipx` 下载；`SHA256SUMS.txt` 同步更新。
+- 不含新增密钥/个人数据；`.cipx` 内为编译插件 DLL、说明/技能/提示词与图标，未含 API Key。
+
 ## 2026-12-24 — Pico 安全按钮多击 & 仓库整理
 
 ### Pico 2 W 教学安全按钮
