@@ -2,6 +2,8 @@
 
 [ClassIsland](https://github.com/ClassIsland/ClassIsland) 插件 —— 一个内置大模型 API 的长期助教：会调用 ClassIsland 服务，也会记住班级约定，支持多轮上下文和图片输入。插件内置自研的 **CASL（ClassIsland Automation Script Language）** 自动化脚本语言与解释器，模型默认会收到一份 CASL skill，用来编写、试运行和管理条件自动化。
 
+**项目主页 / 源码仓库：** [Xiaqh-ai/CLL_AI-advanced](https://github.com/Xiaqh-ai/CLL_AI-advanced)　·　安装包发布页：[Releases](https://github.com/Xiaqh-ai/CLL_AI-advanced/releases)
+
 程序集名 / 插件 ID：`AIIsland.Agent`　·　显示名称：**AIIsland Agent**
 
 > 本插件**不依赖** AIIsland（`ClassIsland.AISmartClass`）插件，也不依赖任何官方 SDK：
@@ -39,7 +41,7 @@
 | 新图标（1.22.0.0） | 重新绘制：保留 ClassIsland 同款的等距叠层卡片构图、浅灰蓝配色与层次阴影，把顶卡的亮色重点块换成 **DeepSeek 蓝渐变的白色蓝鲸徽标** |
 | 提交图片让 AI 判断“是 / 否”，再根据结果控制系统 | 1.23.0.0 起：CASL 内置 `ai_judge` 返回 `true` / `false`；AIIsland 还注册了真正的 ClassIsland 自动化触发器和行动，可按主题订阅判断结果并调用 **SystemTools** 的系统控制行动（音量、亮度、截图、锁屏、窗口等） |
 
-### 能力清单（73 个工具）
+### 能力清单（80 个工具）
 
 | 类别 | 工具 |
 |---|---|
@@ -55,8 +57,40 @@
 | CASL 自动化语言 | `casl_validate`、`casl_run`、`casl_create_task`、`casl_list_tasks`、`casl_remove_task`、`list_classisland_rules`、`describe_classisland_rule` |
 | SuperAutoIsland / 自动化 | `sai_list_projects`、`sai_create_javascript_project`、`sai_list_blocks`、`sai_describe_block`、`list_classisland_actions`、`describe_classisland_action`、`list_classisland_triggers`、`run_sai_project`、`create_sai_automation_task`、`list_sai_automation_tasks`、`remove_sai_automation_task` |
 | 记忆 | `memory_save`、`memory_list`、`memory_delete`、`memory_export_json`、`memory_import_json` |
+| 文件 / 日志 | `write_log`（追加带时间戳日志）、`file_read`、`file_write`、`file_list`、`file_delete`、`file_move`、`file_copy` |
 
 模型只能通过这些工具「看」和「做」，读不到的课表、时间不会被编造。
+
+## 文件与日志工具（让大模型写日志、操作文件）
+
+1.23.0.0 新增 7 个文件/日志工具，让模型可以记录过程、导出结果、读写文本资料、整理文件：
+
+| 工具 | 作用 |
+|---|---|
+| `write_log` | 向日志文件**追加**一条带本地时间戳的记录：`{ "message": "...", "level": "INFO/WARNING/ERROR/SUCCESS", "file": "可选" }`。默认写入工作区的 `logs\agent-YYYYMMDD.log`，不会覆盖已有日志。 |
+| `file_read` | 读取文本文件（UTF-8/UTF-16 BOM），支持 `offset`（起始行，1 开始）与 `limit`（默认 200，最大 1000）。5MB 以上拒绝，返回最多约 24000 字符。 |
+| `file_write` | 新建/覆盖/追加文本文件（UTF-8 无 BOM）；`mode` 为 `overwrite`（默认）或 `append`；自动创建父目录。**覆盖已有文件必须 `confirm:true`**。 |
+| `file_list` | 列出目录内容（文件/文件夹、大小、修改时间）；支持 `pattern`、`recursive`、`limit`。只读；不传 `path` 时列出工作区并返回实际路径。 |
+| `file_delete` | 删除一个普通文件（不删文件夹）。**必须 `confirm:true`**；不可恢复；受保护系统目录拒绝。 |
+| `file_move` | 移动/重命名文件或文件夹。**必须 `confirm:true`**；已存在的目标文件需 `overwrite:true`；目标父目录自动创建。 |
+| `file_copy` | 复制文件或文件夹；目标文件已存在时需 `overwrite:true` 且 `confirm:true`；目标文件夹已存在时拒绝合并。 |
+
+**默认工作区**：AIIsland Agent 插件配置目录下的 `workspace`（即 `ClassIsland 数据目录\Config\Plugins\AIIsland.Agent\workspace`）。相对路径都相对它解析；也可以传绝对路径访问其他位置。可用环境变量 `AIISLAND_AGENT_WORKSPACE` 覆盖工作区（重启插件/ClassIsland 后生效）。模型不确定实际路径时，可先调用 `file_list`（不传 `path`），返回的 `path` 就是实际工作区。
+
+示例：
+
+- 用户：“把今天检查到的迟到情况写进日志” → `write_log({"message":"第 3 组 2 人迟到，已提醒","level":"WARNING"})`。
+- 用户：“把这份名单存成桌面上的 txt” → `file_write({"path":"C:\\Users\\<你>\\Desktop\\名单.txt","content":"..."})`（新文件无需 confirm）。
+- 用户：“读一下 D:\notes\plan.md 的前 30 行” → `file_read({"path":"D:\\notes\\plan.md","limit":30})`。
+- 用户：“删除我工作区里的 notes/old.md” → 先 `file_read`/`file_list` 确认，**得到确认后**再 `file_delete({"path":"notes/old.md","confirm":true})`。
+
+**安全规则**：
+
+- 删除、覆盖已有文件、移动、覆盖复制都必须 `confirm:true`，模型还应按系统提示词先向用户确认对象与后果；新建文件与追加无需确认。
+- 拒绝写入/删除/移动/复制磁盘根目录及 `Windows`、`Program Files`、`Program Files (x86)`、`System32` 等受保护目录（`file_read`/`file_list` 只读不受此限制）。
+- `file_read`/`file_write` 是**文本**工具，不读取/不写二进制；复制/移动二进制（图片、压缩包等）用 `file_copy`/`file_move`。
+- 删除是不可恢复的（不进回收站）；模型必须先确认路径；没有调用成功就不能声称文件已删除/写入/移动。
+- 日志默认 `logs\agent-YYYYMMDD.log` 按本地日期追加；需要自定义文件名时传相对或绝对 `file`。
 
 ## API 设置
 
