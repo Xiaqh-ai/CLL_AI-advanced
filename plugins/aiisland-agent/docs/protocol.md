@@ -305,7 +305,7 @@
 
 ## 7. 工具清单
 
-共 73 个工具：28 个读取类（`IsWriteOperation = false`）与 45 个操作类（`IsWriteOperation = true`）。
+共 80 个工具：30 个读取类（`IsWriteOperation = false`）与 50 个操作类（`IsWriteOperation = true`）。文件/日志工具（`write_log`、`file_read`、`file_write`、`file_list`、`file_delete`、`file_move`、`file_copy`）的详细说明见 README 的「文件与日志工具」与默认技能 `file-and-logs.md`。
 `args` 为 `{}` 表示无参数；「必填」列中标 `?` 的为可选。
 
 ### 7.1 读取类

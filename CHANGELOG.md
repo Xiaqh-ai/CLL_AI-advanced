@@ -2,6 +2,28 @@
 
 本仓库将作者在 2026-12-21 ～ 2026-12-24 期间对 ClassIsland AI 套件的修改整合为一个可复现的仓库。日期为 Asia/Shanghai。
 
+## 2026-12-28 — AIIsland Agent 提交 ClassIsland 插件市场
+
+- `plugins/aiisland-agent/manifest.yml`：插件主页 `url` 改为 `https://github.com/Xiaqh-ai/CLL_AI-advanced`，`author` 改为 `Xiaqh-ai`，描述补充「基于 qbw101/AIIsland 的 CLL AI Advanced 增强分支」；README 顶部增加项目主页 / Releases 链接。
+- 按 ClassIsland「发布插件」文档创建正式插件 Release **`1.23.0.0`**（tag 严格为 `a.b.c.d`）：https://github.com/Xiaqh-ai/CLL_AI-advanced/releases/tag/1.23.0.0
+  - 附件 `AIIsland.Agent.cipx`：584,626 字节，MD5 `7E90EBB103871DCDE5BFB8566D573ED5`，SHA-256 `87FC615AC0951B3F42CA1E89CD56049AB01457CEE3A5E32A5AC545975781CBC6`。
+  - 发行日志包含 `<!-- CLASSISLAND_PKG_MD5 {"AIIsland.Agent.cipx":"7E90EBB103871DCDE5BFB8566D573ED5"} -->`；匿名下载核对 MD5 一致。
+- 新增 PluginIndex 清单 `AIIsland.Agent.yml`（`repoOwner: Xiaqh-ai`、`repoName: CLL_AI-advanced`、`assetsRoot: main/plugins/aiisland-agent`、`artifactName: AIIsland.Agent.cipx`），向上游 `ClassIsland/PluginIndex` 发起 PR **#270**：https://github.com/ClassIsland/PluginIndex/pull/270
+  - 已用官方 `ClassIsland.PluginIndexGenerator` 本地校验通过：成功添加插件 `AIIsland.Agent`（version `1.23.0.0`，MD5 与 Release 一致，readme/icon 地址指向本仓库）。
+  - 市场已有上游 AIIsland（`ClassIsland.AISmartClass`，qbw101/AIIsland）；我们的 `AIIsland.Agent` 作为独立插件条目提交，未改上游条目，可共存。
+  - PR 当前 `open`，等待维护者审核/批准首次贡献者工作流；通过后进入 2.x 插件市场。
+- 说明：上一版 `v1.0.0` Release 保留；新增 `1.23.0.0` 为符合索引生成器版本格式的插件发布。同时已把 12/25 的文件/日志工具源码、提示词、技能与文档同步到公开仓库 `plugins/aiisland-agent/`，保证公开源码与 Release `1.23.0.0` 安装包一致。
+
+## 2026-12-25 — AIIsland Agent 新增文件与日志工具（73 → 80）
+
+- 新增 `src/Agent/ToolCatalog.Files.cs`：`write_log`、`file_read`、`file_write`、`file_list`、`file_delete`、`file_move`、`file_copy`；`ToolCatalog.cs` 注册 `AddFileTools`。
+- `write_log`：追加 `[yyyy-MM-dd HH:mm:ss] [LEVEL] message` 到默认工作区 `logs\agent-YYYYMMDD.log`（或自定义 `file`）；不会覆盖。
+- 默认工作区：`AIISLAND_AGENT_WORKSPACE` 环境变量 → 插件配置目录 `workspace`（`ClassIsland数据目录\Config\Plugins\AIIsland.Agent\workspace`）→ `%LOCALAPPDATA%\AIIsland Agent\workspace` → `%USERPROFILE%\AIIsland Agent\workspace`；支持绝对路径。
+- 安全：覆盖已有文件、删除、移动、覆盖复制均需 `confirm:true`；拒绝磁盘根目录与 Windows/Program Files/System32 等系统目录；`file_read` 5MB 上限、分页、约 24000 字符返回上限；`file_list` 默认 200 条、最大 1000；文本读取/写入 UTF-8，复制/移动支持二进制。
+- 新增默认技能 `skills/file-and-logs.md`；更新 `prompts/system-prompt.md`（工具策略、安全与确认）、`README.md`（80 个工具 + 文件/日志章节）与 `MODIFICATIONS.md`。
+- 17 项无窗口 handler 测试全部通过（写日志追加、时间戳、新建/覆盖/追加、确认保护、分页读取、列目录、复制/移动/删除、系统目录拒绝、默认工作区等）；已重新构建并安装到本机 ClassIsland 的 AIIsland Agent 1.23.0.0。
+- 同步重新打包：`releases/AIIsland.Agent.cipx`（583,604 B，SHA-256 `7627d90c86f10d16e986443167c3810a20ca8a9260611e3c10107ce4c15bb9fb`）与插件完整包（20,867,730 B，SHA-256 `2ce143a040408b306983450767a080069fbaf1f1988ffda5aa247c6d107c50d3`，内含新版 `.cipx` 与 `aiisland/AIIsland.Agent/`）。
+
 ## 2026-12-25 — Release 补入 ClassIsland `.cipx` 插件包
 
 - 将桌面上的 `AIIsland.Agent.cipx`（ClassIsland 打包的 AIIsland Agent 1.23.0.0 插件，566,799 B，SHA-256 `646a2118aa3a9f2e9fc6a3d1ab7b7e9b9d93a05aa5c9d4eb4d359af88518b845`）加入 `releases/AIIsland.Agent.cipx`；

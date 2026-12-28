@@ -16,7 +16,29 @@ This directory is a **modified version** of AIIsland Agent. All upstream code re
 | `src/Automation/CaslInterpreter.cs` | Added CASL built-in `ai_judge_all(question, folder)`; added `face_monitor_start` / `face_monitor_stop` built-ins; added `ai_judge_all` to `BuiltinNames`; per-image logs, cleanup, failure handling; root-path guard |
 | `skills/classisland-automation.md` | Documented `ai_judge_all`, its cleanup/failure semantics, face monitor batch workflow, `face_monitor_start` / `stop`, and AI judge topic behavior |
 | `prompts/system-prompt.md` | Updated face-monitor guidance to use `ai_judge_all(question, faceOutputFolder)` and clarified `ai_judge` vs `ai_judge_all` |
-| `README.md` | Added `ai_judge_all` section and updated monitor/face capture instructions |
+| `README.md` | Added `ai_judge_all` section and updated monitor/face capture instructions; added file/log tools section (1.23.0.0, 2026-12-25) |
+
+## 2026-12-25 新增：文件与日志工具
+
+| File | Changes |
+|---|---|
+| `src/Agent/ToolCatalog.Files.cs` | **New**: 7 tools — `write_log`, `file_read`, `file_write`, `file_list`, `file_delete`, `file_move`, `file_copy`; default workspace = plugin config folder `workspace`; env override `AIISLAND_AGENT_WORKSPACE`; protected system paths; confirm checks |
+| `src/Agent/ToolCatalog.cs` | Registers `AddFileTools(tools)` (73 → 80 tools) |
+| `skills/file-and-logs.md` | **New** skill injected into the system prompt: workspace, tool usage, safety/confirmation, examples |
+| `prompts/system-prompt.md` | Tool strategy + safety rules for file/log operations and confirmation |
+| `README.md` | Tool table updated to 80 tools; new "文件与日志工具" section |
+
+### File/log tools behavior
+
+- `write_log`: append timestamped log line; default workspace `logs\agent-YYYYMMDD.log`; level INFO/WARNING/ERROR/SUCCESS; never overwrites.
+- `file_read`: UTF-8/UTF-16 BOM text; `offset`/`limit`; 5MB limit; ~24000 returned chars.
+- `file_write`: UTF-8 no-BOM text; create/overwrite (`mode=overwrite`) or append; auto parent dirs; overwriting an existing file requires `confirm:true`.
+- `file_list`: directory listing with pattern/recursive/limit; default workspace returned as `path`.
+- `file_delete` / `file_move`: require `confirm:true`; delete only files; move handles files/folders; protected system dirs rejected.
+- `file_copy`: copies files/folders; existing destination file needs `overwrite:true` **and** `confirm:true`; destination folder must not exist.
+- Protected roots: drive root, Windows, Program Files, Program Files (x86), System32; read/list remain allowed.
+- Workspace resolution: `AIISLAND_AGENT_WORKSPACE` env → plugin `Paths.ConfigFolder\workspace` → `%LOCALAPPDATA%\AIIsland Agent\workspace` → `%USERPROFILE%\AIIsland Agent\workspace`.
+- All handlers are offline local file operations; no network/AI calls; no API key access required.
 
 The exact per-file diff relative to upstream 1.23.0.0 is not bundled as a patch because this repository starts from the development snapshot; the upstream project is linked above for comparison. New files (if any) are listed by git history / this document.
 

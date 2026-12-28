@@ -42,6 +42,7 @@ public sealed partial class ToolCatalog
         AddReminderTools(tools);
         AddSettingsTools(tools);
         AddMemoryTools(tools);
+        AddFileTools(tools);
         AddScheduleTools(tools);
         AddConfigTools(tools);
         AddProfileAdminTools(tools);

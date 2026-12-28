@@ -11,6 +11,8 @@
 
 > 本项目是**基于上游开源项目的学校实际部署修改版**，不是 ClassIsland / AIIsland / SystemTools 官方仓库。上游致谢与许可详见 [ACKNOWLEDGEMENTS.md](ACKNOWLEDGEMENTS.md)、[THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md)。
 
+> **ClassIsland 插件市场**：`AIIsland.Agent` 已按官方发布文档提交审核（PluginIndex PR #270，等待维护者审核）；通过后可在 ClassIsland 插件市场搜索 **AIIsland Agent** 安装。插件主页已设为本仓库；正式插件包见 [Release 1.23.0.0](https://github.com/Xiaqh-ai/CLL_AI-advanced/releases/tag/1.23.0.0)。
+
 ---
 
 ## ✨ 这套东西能做什么
@@ -23,6 +25,7 @@
 - **AI 是 / 否判断**：`ai_judge("图中是否有人？", "图片路径", "可选主题")` 严格输出 yes/no；带主题时发布 `aiisland.trigger.aiDecision` 触发器事件，可由工作流订阅。
 - **`ai_judge_all("问题", "文件夹")`（本项目新增）**：遍历目标文件夹**所有**图片，一张一次请求、一张一次判断，成功后立即删除该图；识别结束文件夹清空。适合「人脸监控输出一批整帧 → AI 逐张判断 → 清空」的循环。
 - **CASL 自动化脚本**：内置 `ai_judge`、`ai_judge_all`、`face_monitor_start`、`face_monitor_stop` 等，让脚本直接控制 SystemTools 摄像头监控。
+- **文件与日志工具（1.23.0.0 新增）**：模型可调用 `write_log`（追加带时间戳日志）、`file_read`、`file_write`、`file_list`、`file_delete`、`file_move`、`file_copy`（共 80 个工具）。默认工作区为插件配置目录下的 `workspace`；覆盖已有文件、移动、删除都需要 `confirm:true`，Windows/Program Files 等系统目录受保护。详见 [AIIsland README](plugins/aiisland-agent/README.md) 的「文件与日志工具」。
 - **后台多脸监控联动**：`face_monitor_start({ deviceName, faceOutputFolder, fps, ... })` / `face_monitor_stop()` 调用 SystemTools 的本地监控，不占用 CASL 任务。
 
 ### 2. 👁 SystemTools 2.5.1.0 — 本地人脸捕捉 + 整帧输出
